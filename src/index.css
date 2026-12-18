@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --color-marca-50: #fff7ed;
+  --color-marca-100: #ffedd5;
+  --color-marca-500: #f97316;
+  --color-marca-600: #ea580c;
+  --color-marca-700: #c2410c;
+  --color-tinta: #1c1917;
+}
+
+@layer base {
+  body { @apply bg-stone-100 text-stone-800 antialiased; }
+  .num { font-variant-numeric: tabular-nums; }
+  input, select, textarea { @apply text-sm; }
+}
