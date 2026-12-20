@@ -51,7 +51,7 @@ export default function NotificacoesVendas() {
       clearTimeout(t)
       timersRef.current.delete(id)
     }
-    setToasts((lista) => lista.filter((x) => x.id !== id))
+    setToasts((lista) => lista.filter((x) => x._tid !== id))
   }, [])
 
   useEffect(() => {
