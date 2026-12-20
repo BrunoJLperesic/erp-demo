@@ -2,12 +2,13 @@
 
 @theme {
   --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
-  --color-marca-50: #fff7ed;
-  --color-marca-100: #ffedd5;
-  --color-marca-500: #f97316;
-  --color-marca-600: #ea580c;
-  --color-marca-700: #c2410c;
-  --color-tinta: #1c1917;
+  --color-marca-50: #eff6ff;
+  --color-marca-100: #dbeafe;
+  --color-marca-200: #bfdbfe;
+  --color-marca-500: #00b4e6;
+  --color-marca-600: #0066f5;
+  --color-marca-700: #0050c8;
+  --color-tinta: #0b1526;
 }
 
 @layer base {

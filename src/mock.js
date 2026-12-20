@@ -1,6 +1,6 @@
 // Backend simulado para a demonstração: tudo roda no navegador, sem servidor.
 // Os dados ficam no localStorage; "Resetar dados" volta ao estado inicial.
-const CHAVE = 'erp_demo_db_v1'
+const CHAVE = 'erp_demo_db_v2'
 
 const r2 = (x) => Math.round((Number(x) || 0) * 100) / 100
 const n = (x) => Number(x) || 0
@@ -20,18 +20,18 @@ function semente() {
     fornecedor_id, aplicacoes: [], codigos: [], fotos: [], videos: [], descricao: '',
   })
   const produtos = [
-    p(1, 'MOU-LOG-M170', 'Mouse sem fio Logitech M170', 'Logitech', 'Periféricos', 42.9, 35, 10, 1),
-    p(2, 'TEC-MUL-TC213', 'Teclado USB ABNT2 Multilaser', 'Multilaser', 'Periféricos', 38.5, 22, 8, 2),
-    p(3, 'HEA-JBL-T500', 'Headset JBL Tune 500 P2', 'JBL', 'Áudio', 119.0, 6, 5, 1),
+    p(1, 'MOU-LOG-M170', 'Mouse sem fio Logitech M170', 'Logitech', 'Periféricos', 42.9, 52, 10, 1),
+    p(2, 'TEC-MUL-TC213', 'Teclado USB ABNT2 Multilaser', 'Multilaser', 'Periféricos', 38.5, 36, 8, 2),
+    p(3, 'HEA-JBL-T500', 'Headset JBL Tune 500 P2', 'JBL', 'Áudio', 119.0, 10, 5, 1),
     p(4, 'WEB-LOG-C270', 'Webcam Logitech C270 HD 720p', 'Logitech', 'Periféricos', 139.9, 4, 5, 1),
-    p(5, 'CAB-HDMI-2M', 'Cabo HDMI 2.0 4K 2 metros', 'Vinik', 'Cabos', 12.4, 80, 20, 2, 1.2),
+    p(5, 'CAB-HDMI-2M', 'Cabo HDMI 2.0 4K 2 metros', 'Vinik', 'Cabos', 12.4, 110, 20, 2, 1.2),
     p(6, 'CAB-USBC-1M', 'Cabo USB-C para USB-C 60W 1 metro', 'Baseus', 'Cabos', 14.9, 3, 15, 2, 1.2),
-    p(7, 'HUB-USBC-7EM1', 'Hub USB-C 7 em 1 HDMI/USB 3.0/SD', 'Ugreen', 'Adaptadores', 98.0, 12, 4, 1),
-    p(8, 'SSD-KIN-480', 'SSD Kingston A400 480GB SATA', 'Kingston', 'Armazenamento', 189.0, 9, 4, 1),
-    p(9, 'PEN-SAN-64', 'Pendrive SanDisk Ultra 64GB USB 3.0', 'SanDisk', 'Armazenamento', 29.9, 40, 10, 2, 1.2),
+    p(7, 'HUB-USBC-7EM1', 'Hub USB-C 7 em 1 HDMI/USB 3.0/SD', 'Ugreen', 'Adaptadores', 98.0, 20, 4, 1),
+    p(8, 'SSD-KIN-480', 'SSD Kingston A400 480GB SATA', 'Kingston', 'Armazenamento', 189.0, 16, 4, 1),
+    p(9, 'PEN-SAN-64', 'Pendrive SanDisk Ultra 64GB USB 3.0', 'SanDisk', 'Armazenamento', 29.9, 56, 10, 2, 1.2),
     p(10, 'CAR-BAS-20W', 'Carregador USB-C 20W PD', 'Baseus', 'Energia', 45.0, 0, 6, 2),
-    p(11, 'SUP-NOT-ALU', 'Suporte para notebook em alumínio', 'Octoo', 'Acessórios', 55.0, 14, 5, 2, 4),
-    p(12, 'PAD-GAM-XL', 'Mousepad gamer XL 90x40cm', 'Redragon', 'Acessórios', 32.0, 18, 6, 2, 3),
+    p(11, 'SUP-NOT-ALU', 'Suporte para notebook em alumínio', 'Octoo', 'Acessórios', 55.0, 24, 5, 2, 4),
+    p(12, 'PAD-GAM-XL', 'Mousepad gamer XL 90x40cm', 'Redragon', 'Acessórios', 32.0, 28, 6, 2, 3),
   ]
   produtos[0].codigos = [{ tipo: 'oem', codigo: '7891234560017' }]
   produtos[7].codigos = [{ tipo: 'fabricante', codigo: 'SA400S37/480G' }]
@@ -72,24 +72,54 @@ function semente() {
 
   const db = {
     seq: {}, produtos, canais, kits, precos, clientes, contatos,
-    vendas: [], orcamentos: [], lancamentos: [], movimentos: [], compras: [], devolucoes: [],
+    vendas: [], orcamentos: [], lancamentos: [], movimentos: [], compras: [], devolucoes: [], notificacoes: [],
     configuracoes: { taxa_nota_fiscal_pct: '6', qtd_publicada_sem_estoque: '10', faixa_bronze: '100', faixa_prata: '500', faixa_ouro: '1000', saldo_inicial_caixa: '5000', ml_dias_repasse: '14' },
     usuarios: [{ id: 1, nome: 'Usuário Demonstração', email: 'demo@techstore.com', perfil: 'admin', ativo: true }],
   }
 
   // Estoque inicial vira movimentos no extrato
   produtos.forEach((x) => {
-    if (x.estoque_atual > 0) db.movimentos.push({ id: proximo(db, 'movimentos'), criado_em: `${dia(-40)}T09:00:00`, produto_id: x.id, origem_tipo: 'importacao', origem_id: null, kit_id: null, quantidade: x.estoque_atual, saldo_apos: x.estoque_atual, custo_unitario: x.custo_atual, usuario: 'Sistema', observacao: 'Saldo inicial' })
+    if (x.estoque_atual > 0) db.movimentos.push({ id: proximo(db, 'movimentos'), criado_em: `${dia(-90)}T09:00:00`, produto_id: x.id, origem_tipo: 'importacao', origem_id: null, kit_id: null, quantidade: x.estoque_atual, saldo_apos: x.estoque_atual, custo_unitario: x.custo_atual, usuario: 'Sistema', observacao: 'Saldo inicial' })
   })
 
-  // Vendas históricas
+  // Vendas históricas distribuídas nos últimos 84 dias
   const vendasSemente = [
-    [-34, 1, 3, [[null, 1, 1, 279.9]]], [-27, 2, 1, [[8, null, 1, 299.9]]], [-21, 3, 3, [[1, null, 3, 74.9], [2, null, 3, 69.9]]],
-    [-12, 4, 2, [[null, 2, 1, 449.9]]], [-8, null, 1, [[null, 3, 2, 79.9]]], [-5, 1, 1, [[9, null, 2, 54.9]]],
-    [-3, 5, 2, [[7, null, 1, 199.9]]], [-2, 2, 3, [[11, null, 1, 109.9], [12, null, 1, 64.9]]], [-1, null, 1, [[5, null, 2, 34.9]]], [-1, 4, 1, [[10, null, 1, 69.9]]], [0, 3, 3, [[null, 1, 2, 279.9]]],
+    [-82, 1, 1, [[8, null, 1, 299.9]]],
+    [-75, 2, 2, [[null, 1, 1, 329.9]]],
+    [-68, 3, 3, [[1, null, 2, 74.9], [2, null, 2, 69.9]]],
+    [-60, 5, 1, [[7, null, 1, 199.9]]],
+    [-53, 4, 2, [[3, null, 1, 229.9]]],
+    [-46, null, 1, [[null, 3, 2, 79.9], [9, null, 2, 54.9]]],
+    [-39, 1, 3, [[11, null, 2, 109.9]]],
+    [-34, 1, 3, [[null, 1, 1, 279.9]]],
+    [-27, 2, 1, [[8, null, 1, 299.9]]],
+    [-24, 5, 2, [[7, null, 1, 199.9], [9, null, 1, 54.9]]],
+    [-21, 3, 3, [[1, null, 3, 74.9], [2, null, 3, 69.9]]],
+    [-17, 4, 1, [[12, null, 2, 69.9]]],
+    [-14, 2, 2, [[8, null, 1, 299.9]]],
+    [-12, 4, 2, [[null, 2, 1, 449.9]]],
+    [-9, null, 1, [[null, 3, 2, 79.9]]],
+    [-6, 5, 1, [[1, null, 2, 89.9], [9, null, 1, 54.9]]],
+    [-5, 1, 1, [[9, null, 2, 54.9]]],
+    [-4, 3, 2, [[7, null, 1, 199.9]]],
+    [-3, 5, 2, [[3, null, 1, 229.9]]],
+    [-2, 2, 3, [[11, null, 1, 109.9], [12, null, 1, 64.9]]],
+    [-1, null, 1, [[5, null, 2, 34.9]]],
+    [-1, 4, 1, [[10, null, 1, 69.9]]],
+    [0, 3, 3, [[null, 1, 2, 279.9]]],
+    [0, 1, 2, [[8, null, 1, 299.9]]],
   ]
   vendasSemente.forEach(([d, cliente_id, canal_id, itens], i) => {
-    registrarVenda(db, { cliente_id, canal_id, itens: itens.map(([produto_id, kit_id, quantidade, preco_unitario]) => ({ produto_id, kit_id, quantidade, preco_unitario })), data: dia(d), recebido: d < -2, pedido_externo_id: canal_id !== 3 ? `20000${8812340 + i * 17}` : null })
+    registrarVenda(db, {
+      cliente_id,
+      canal_id,
+      itens: itens.map(([produto_id, kit_id, quantidade, preco_unitario]) => ({ produto_id, kit_id, quantidade, preco_unitario })),
+      data: dia(d),
+      recebido: d < -2,
+      pedido_externo_id: canal_id !== 3 ? `20000${8812340 + i * 17}` : null,
+      ja_lida: i < vendasSemente.length - 3,
+      silenciosa: true,
+    })
   })
 
   // Lançamentos financeiros (despesas)
@@ -209,7 +239,7 @@ function componentes(db, item) {
   return [{ produto_id: Number(item.produto_id), quantidade: n(item.quantidade), kit_id: null }]
 }
 
-function registrarVenda(db, { cliente_id, canal_id, itens, desconto = 0, frete = 0, taxas: taxasInformadas = null, baixar_estoque = true, data, data_recebimento = null, recebido = true, pedido_externo_id = null, observacao = null }) {
+function registrarVenda(db, { cliente_id, canal_id, itens, desconto = 0, frete = 0, taxas: taxasInformadas = null, baixar_estoque = true, data, hora = null, data_recebimento = null, recebido = true, pedido_externo_id = null, observacao = null, ja_lida = false, silenciosa = false }) {
   const canal = canalDe(db, canal_id)
   const id = proximo(db, 'vendas')
   const linhas = itens.map((i) => {
@@ -225,13 +255,35 @@ function registrarVenda(db, { cliente_id, canal_id, itens, desconto = 0, frete =
   const custos_extras = r2(linhas.reduce((s, l) => s + l.extras, 0))
   const valor_liquido = r2(base - taxas - n(frete))
   const margem_rs = r2(valor_liquido - taxa_nf - custo_produtos - custos_extras)
-  const venda = { id, data_venda: `${data || dia(0)}T${String(9 + (id % 9)).padStart(2, '0')}:${String((id * 7) % 60).padStart(2, '0')}:00`, canal_id: canal.id, cliente_id: cliente_id ? Number(cliente_id) : null, pedido_externo_id, status: 'confirmada', valor_bruto, desconto: n(desconto), taxas, taxa_nf, frete: n(frete), custo_produtos, custos_extras, valor_liquido, margem_rs, observacao, itens: linhas.map(({ extras, ...l }) => l) }
+  const dataVenda = hora || (!data && !silenciosa ? agoraISO().slice(0, 19) : `${data || dia(0)}T${String(9 + (id % 9)).padStart(2, '0')}:${String((id * 7) % 60).padStart(2, '0')}:00`)
+  const venda = { id, data_venda: dataVenda, canal_id: canal.id, cliente_id: cliente_id ? Number(cliente_id) : null, pedido_externo_id, status: 'confirmada', valor_bruto, desconto: n(desconto), taxas, taxa_nf, frete: n(frete), custo_produtos, custos_extras, valor_liquido, margem_rs, observacao, itens: linhas.map(({ extras, ...l }) => l) }
   db.vendas.push(venda)
   if (baixar_estoque !== false) {
     itens.forEach((i) => componentes(db, i).forEach((c) => movimentar(db, c.produto_id, -c.quantidade, 'venda', id, null, c.kit_id)))
   }
   const venc = recebido ? (data_recebimento || data || dia(0)) : (data_recebimento || dia(canal.tipo_conector === 'mercado_livre' ? n(db.configuracoes.ml_dias_repasse) : 0))
   db.lancamentos.push({ id: proximo(db, 'lancamentos'), tipo: 'receber', categoria: 'Vendas', descricao: `Venda #${id} — ${canal.nome}`, valor: valor_liquido, data_vencimento: venc, data_pagamento: recebido ? venc : null, status: recebido ? 'pago' : 'pendente', origem_tipo: 'venda', origem_id: id })
+  const resumo = linhas.map((l) => `${l.quantidade}× ${l.nome}`).join(', ')
+  const notif = {
+    id: venda.id,
+    venda_id: venda.id,
+    criado_em: venda.data_venda,
+    canal: canal.nome,
+    codigo_canal: canal.codigo,
+    cliente: nomeCliente(db, venda.cliente_id) || (pedido_externo_id ? `ML #${pedido_externo_id}` : 'Consumidor final'),
+    pedido_externo_id,
+    valor_bruto,
+    margem_rs,
+    resumo,
+    lida: Boolean(ja_lida),
+  }
+  ;(db.notificacoes ||= []).push(notif)
+  if (!silenciosa && typeof window !== 'undefined') {
+    setTimeout(() => {
+      window.dispatchEvent(new CustomEvent('erp:nova-venda', { detail: notif }))
+      window.dispatchEvent(new Event('erp:dados-atualizados'))
+    }, 0)
+  }
   return venda
 }
 
@@ -307,6 +359,90 @@ const rotas = [
       a_vencer_7_dias: pendentes.filter((l) => l.data_vencimento >= dia(0) && l.data_vencimento <= dia(7)),
       vencidos: pendentes.filter((l) => l.data_vencimento < dia(0)).length,
       erros_sincronizacao: 0,
+    }
+  }],
+
+  ['GET', '/painel/vendas-periodo', (db, q) => {
+    const periodo = ['7d', '30d', '90d'].includes(q.periodo) ? q.periodo : '30d'
+    const ddmm = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`
+    const cfg = periodo === '7d'
+      ? { diasTotal: 7, passo: 1, qtd: 7 }
+      : periodo === '90d'
+        ? { diasTotal: 84, passo: 7, qtd: 12 }
+        : { diasTotal: 30, passo: 2, qtd: 15 }
+    const ativas = db.vendas.filter((v) => v.status !== 'cancelada')
+    const buckets = []
+    for (let i = cfg.qtd - 1; i >= 0; i--) {
+      const fimOff = -(i * cfg.passo)
+      const iniOff = fimOff - cfg.passo + 1
+      const inicio = dia(iniOff)
+      const fim = dia(fimOff)
+      const doBucket = ativas.filter((v) => {
+        const d = v.data_venda.slice(0, 10)
+        return d >= inicio && d <= fim
+      })
+      buckets.push({
+        inicio,
+        fim,
+        rotulo: inicio === fim ? (fim === dia(0) ? 'Hoje' : ddmm(fim)) : ddmm(fim),
+        intervalo: inicio === fim ? ddmm(inicio) : `${ddmm(inicio)} a ${ddmm(fim)}`,
+        faturamento: r2(doBucket.reduce((s, v) => s + v.valor_bruto, 0)),
+        margem: r2(doBucket.reduce((s, v) => s + v.margem_rs, 0)),
+        vendas: doBucket.length,
+      })
+    }
+    const inicioGeral = buckets[0].inicio
+    const fimGeral = dia(0)
+    const noPeriodo = ativas.filter((v) => {
+      const d = v.data_venda.slice(0, 10)
+      return d >= inicioGeral && d <= fimGeral
+    })
+    const total_bruto = r2(noPeriodo.reduce((s, v) => s + v.valor_bruto, 0))
+    const total_margem = r2(noPeriodo.reduce((s, v) => s + v.margem_rs, 0))
+    const quantidade_vendas = noPeriodo.length
+    const antIni = dia(-cfg.diasTotal * 2 + 1)
+    const antFim = dia(-cfg.diasTotal)
+    const anterior = r2(ativas.filter((v) => {
+      const d = v.data_venda.slice(0, 10)
+      return d >= antIni && d <= antFim
+    }).reduce((s, v) => s + v.valor_bruto, 0))
+    const variacao_pct = anterior > 0 ? r2(((total_bruto - anterior) / anterior) * 100) : null
+    const por_canal = db.canais.map((c) => {
+      const vc = noPeriodo.filter((v) => v.canal_id === c.id)
+      const faturamento = r2(vc.reduce((s, v) => s + v.valor_bruto, 0))
+      return {
+        id: c.id,
+        nome: c.nome,
+        codigo: c.codigo,
+        faturamento,
+        margem: r2(vc.reduce((s, v) => s + v.margem_rs, 0)),
+        vendas: vc.length,
+        pct: total_bruto ? r2((faturamento / total_bruto) * 100) : 0,
+      }
+    }).sort((a, b) => b.faturamento - a.faturamento)
+    const ultimas_vendas = ativas.slice().sort((a, b) => b.id - a.id).slice(0, 5).map((v) => ({
+      id: v.id,
+      data_venda: v.data_venda,
+      canal: canalDe(db, v.canal_id).nome,
+      cliente: nomeCliente(db, v.cliente_id),
+      pedido_externo_id: v.pedido_externo_id,
+      valor_bruto: v.valor_bruto,
+      margem_rs: v.margem_rs,
+      resumo: v.itens.map((i) => `${i.quantidade}× ${i.nome}`).join(', '),
+    }))
+    return {
+      periodo,
+      inicio: inicioGeral,
+      fim: fimGeral,
+      total_bruto,
+      total_margem,
+      margem_pct: total_bruto ? r2((total_margem / total_bruto) * 100) : 0,
+      quantidade_vendas,
+      ticket_medio: quantidade_vendas ? r2(total_bruto / quantidade_vendas) : 0,
+      variacao_pct,
+      serie: buckets,
+      por_canal,
+      ultimas_vendas,
     }
   }],
 
@@ -398,6 +534,24 @@ const rotas = [
   ['GET', '/vendas', (db, q) => db.vendas
     .filter((v) => (!q.canal_id || v.canal_id === Number(q.canal_id)) && (!q.status || v.status === q.status) && (!q.inicio || v.data_venda.slice(0, 10) >= q.inicio) && (!q.fim || v.data_venda.slice(0, 10) <= q.fim))
     .map((v) => vendaOut(db, v)).reverse()],
+  ['POST', '/vendas/simular', (db) => {
+    const modelos = [
+      { canal_id: 2, cliente_id: 4, itens: [{ produto_id: 7, kit_id: null, quantidade: 1, preco_unitario: 199.9 }] },
+      { canal_id: 1, cliente_id: 2, itens: [{ produto_id: 1, kit_id: null, quantidade: 1, preco_unitario: 89.9 }, { produto_id: 12, kit_id: null, quantidade: 1, preco_unitario: 69.9 }] },
+      { canal_id: 3, cliente_id: 1, itens: [{ produto_id: null, kit_id: 1, quantidade: 1, preco_unitario: 279.9 }] },
+      { canal_id: 2, cliente_id: 5, itens: [{ produto_id: 8, kit_id: null, quantidade: 1, preco_unitario: 299.9 }] },
+      { canal_id: 1, cliente_id: null, itens: [{ produto_id: null, kit_id: 3, quantidade: 1, preco_unitario: 79.9 }] },
+    ]
+    const modelo = modelos[db.vendas.length % modelos.length]
+    const pedido_externo_id = modelo.canal_id !== 3 ? `20000${8812600 + db.vendas.length * 13}` : null
+    const v = registrarVenda(db, {
+      ...modelo,
+      hora: agoraISO().slice(0, 19),
+      recebido: modelo.canal_id === 3,
+      pedido_externo_id,
+    })
+    return { venda: vendaOut(db, v), notificacao: db.notificacoes[db.notificacoes.length - 1] }
+  }],
   ['GET', '/vendas/:id', (db, q, b, [id]) => {
     const v = db.vendas.find((x) => x.id === Number(id))
     const devs = db.devolucoes.filter((d) => d.venda_id === v.id)
@@ -425,6 +579,7 @@ const rotas = [
     v.status = 'cancelada'
     v.itens.forEach((i) => componentes(db, i).forEach((c) => movimentar(db, c.produto_id, c.quantidade, 'cancelamento', v.id, null, c.kit_id)))
     db.lancamentos.filter((l) => l.origem_tipo === 'venda' && l.origem_id === v.id && l.status === 'pendente').forEach((l) => { l.status = 'cancelado' })
+    if (typeof window !== 'undefined') setTimeout(() => window.dispatchEvent(new Event('erp:dados-atualizados')), 0)
     return vendaOut(db, v)
   }],
   ['POST', '/vendas/:id/devolucoes', (db, q, b, [id]) => {
@@ -434,9 +589,27 @@ const rotas = [
     b.itens.forEach((i) => { if (i.destino === 'disponivel') movimentar(db, i.produto_id, n(i.quantidade), 'devolucao', v.id, b.motivo) })
     if (b.gerar_estorno && n(b.valor_estorno) > 0) db.lancamentos.push({ id: proximo(db, 'lancamentos'), tipo: 'pagar', categoria: 'Estornos', descricao: `Estorno venda #${v.id}`, valor: n(b.valor_estorno), data_vencimento: dia(0), data_pagamento: null, status: 'pendente', origem_tipo: 'devolucao', origem_id: d.id })
     v.status = 'devolvida_parcial'
+    if (typeof window !== 'undefined') setTimeout(() => window.dispatchEvent(new Event('erp:dados-atualizados')), 0)
     return d
   }],
   ['GET', '/devolucoes', (db) => db.devolucoes.slice().reverse().map((d) => ({ ...d, itens: d.itens.reduce((s, i) => s + n(i.quantidade), 0) }))],
+
+  ['GET', '/notificacoes', (db) => {
+    const lista = db.notificacoes || []
+    return {
+      nao_lidas: lista.filter((x) => !x.lida).length,
+      itens: lista.slice().reverse().slice(0, 20),
+    }
+  }],
+  ['POST', '/notificacoes/ler-todas', (db) => {
+    ;(db.notificacoes || []).forEach((x) => { x.lida = true })
+    return { ok: true }
+  }],
+  ['POST', '/notificacoes/:id/ler', (db, q, b, [id]) => {
+    const item = (db.notificacoes || []).find((x) => x.id === Number(id))
+    if (item) item.lida = true
+    return { ok: true }
+  }],
 
   ['GET', '/orcamentos', (db, q) => db.orcamentos.filter((o) => !q.status || o.status === q.status).map((o) => ({ ...orcamentoOut(db, o), itens: o.itens.length })).reverse()],
   ['GET', '/orcamentos/sugerir-preco', (db, q) => precoSugerido(db, q.canal_id, q.produto_id, q.kit_id)],

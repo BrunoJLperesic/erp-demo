@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api, definirToken, resetarDemo, temToken } from './api.js'
 import { Botao, Entrada, Erro, ProvedorAvisos } from './ui.jsx'
+import NotificacoesVendas from './components/NotificacoesVendas.jsx'
 import Painel from './pages/Painel.jsx'
 import Produtos from './pages/Produtos.jsx'
 import Kits from './pages/Kits.jsx'
@@ -55,11 +56,11 @@ function Login({ aoEntrar }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-tinta p-4">
       <form onSubmit={entrar} className="w-full max-w-sm rounded-xl bg-white p-7 shadow-2xl">
-        <div className="mb-4">
-          <div className="text-xs font-semibold uppercase tracking-[0.2em] text-marca-600">Demonstração</div>
-          <h1 className="text-2xl font-semibold text-tinta">TechStore ERP</h1>
+        <div className="mb-4 text-center">
+          <img src="./logo.png" alt="TechStore" className="mx-auto mb-2 h-28 w-auto object-contain" />
+          <p className="text-center text-xs font-medium uppercase tracking-[0.18em] text-stone-500">Sistema ERP · Demonstração</p>
         </div>
-        <div className="mb-4 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+        <div className="mb-4 rounded-md border border-marca-200 bg-marca-50 px-3 py-2 text-xs text-marca-700">
           Modo demonstração (dados salvos no navegador) — clique em <b>Entrar</b>.
         </div>
         <Erro>{erro}</Erro>
@@ -96,10 +97,15 @@ export default function App() {
     <ProvedorAvisos>
       <div className="min-h-screen lg:flex">
         <aside className={`${menuAberto ? 'block' : 'hidden'} fixed inset-y-0 left-0 z-30 w-60 overflow-y-auto bg-tinta text-stone-300 lg:static lg:block lg:shrink-0`}>
-          <div className="px-5 pb-4 pt-5">
-            <div className="text-[10px] font-semibold uppercase tracking-[0.25em] text-marca-500">Demonstração</div>
-            <div className="text-lg font-semibold text-white">TechStore ERP</div>
-          </div>
+          <a href="#/painel" className="flex items-center gap-3 px-5 pb-4 pt-5">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white p-1.5 shadow-sm ring-1 ring-white/15">
+              <img src="./logo-icon.png" alt="TechStore" className="size-full object-contain" />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-[10px] font-semibold uppercase tracking-[0.22em] text-marca-500">ERP · Demo</span>
+              <span className="block truncate text-lg font-bold tracking-tight text-white">TechStore</span>
+            </span>
+          </a>
           <nav className="px-3 pb-6">
             {MENU.map((g) => (
               <div key={g.grupo || 'topo'} className="mb-3">
@@ -122,6 +128,7 @@ export default function App() {
                 className="text-stone-400 hover:text-white hover:underline"
                 onClick={() => {
                   if (window.confirm('Restaurar os dados iniciais da demonstração?')) {
+                    try { sessionStorage.removeItem('erp_demo_auto_venda') } catch { /* ignora */ }
                     resetarDemo()
                     window.location.reload()
                   }
@@ -133,9 +140,20 @@ export default function App() {
           </div>
         </aside>
         <main className="min-w-0 flex-1">
-          <div className="flex items-center gap-3 border-b border-stone-200 bg-white px-4 py-2 lg:hidden">
-            <Botao variante="fantasma" onClick={() => setMenuAberto((v) => !v)}>☰ Menu</Botao>
-          </div>
+          <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-stone-200 bg-white/95 px-4 py-2.5 backdrop-blur lg:px-6">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <Botao variante="fantasma" className="px-2 py-1 lg:hidden" onClick={() => setMenuAberto((v) => !v)}>☰ Menu</Botao>
+              <a href="#/painel" className="flex items-center gap-2 lg:hidden">
+                <img src="./logo-icon.png" alt="TechStore" className="size-6 object-contain" />
+                <span className="text-sm font-bold text-tinta">TechStore</span>
+              </a>
+              <div className="hidden items-center gap-2 text-xs text-stone-500 lg:flex">
+                <span className="size-2 rounded-full bg-emerald-500" aria-hidden="true" />
+                <span>TechStore Eletrônicos &amp; Informática · Ambiente de demonstração</span>
+              </div>
+            </div>
+            <NotificacoesVendas />
+          </header>
           <div className="mx-auto max-w-7xl p-4 lg:p-6">
             <Pagina key={rota.pagina} params={rota.params} usuario={usuario} />
           </div>

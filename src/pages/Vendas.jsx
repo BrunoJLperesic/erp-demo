@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { api } from '../api.js'
 import { brl, dataHora, num } from '../format.js'
 import { Abas, Botao, Cabecalho, Cartao, Entrada, Erro, EtiquetaStatus, Marcador, Modal, Selecao, Tabela, useAcao, useCarregar } from '../ui.jsx'
@@ -12,6 +12,14 @@ export default function Vendas({ params }) {
   const canais = useCarregar(() => api.get('/canais'))
   const vendas = useCarregar(() => api.get('/vendas', filtro), [filtro])
   const devolucoes = useCarregar(() => (aba === 'devolucoes' ? api.get('/devolucoes') : Promise.resolve([])), [aba])
+  useEffect(() => {
+    if (params.id) setAberta(Number(params.id))
+  }, [params.id])
+  useEffect(() => {
+    const recarregar = () => vendas.recarregar()
+    window.addEventListener('erp:dados-atualizados', recarregar)
+    return () => window.removeEventListener('erp:dados-atualizados', recarregar)
+  }, [vendas.recarregar])
   const total = (vendas.dados || []).filter((v) => v.status !== 'cancelada').reduce((s, v) => s + num(v.valor_bruto), 0)
   const margem = (vendas.dados || []).filter((v) => v.status !== 'cancelada').reduce((s, v) => s + num(v.margem_rs), 0)
   return (
